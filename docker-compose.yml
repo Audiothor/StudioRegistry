@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  studioregistry:
+    build: .
+    container_name: studioregistry
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./frontend/assets/photos:/app/frontend/assets/photos
+      - ./frontend/assets/documents:/app/frontend/assets/documents
+    restart: unless-stopped

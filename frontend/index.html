@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudioRegistry</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>StudioRegistry</h2>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">v1.0.0</div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-view="equipment">Mon Matériel</a>
+                <a href="#" class="nav-item" data-view="loans">Prêts</a>
+                <a href="#" class="nav-item" data-view="settings">Paramètres</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <h1 id="view-title">Mon Matériel</h1>
+                <div class="actions">
+                    <button class="btn btn-primary" id="add-equipment-btn">+ Ajouter du matériel</button>
+                    <button class="btn btn-secondary" id="export-pdf-btn">Export PDF</button>
+                    <button class="btn btn-secondary" id="export-excel-btn">Export Excel</button>
+                </div>
+            </header>
+            <div class="content-area" id="main-view">
+                <!-- Dynamic content will be injected here -->
+            </div>
+        </main>
+    </div>
+    
+    <!-- Modal for adding/editing equipment -->
+    <div class="modal-overlay" id="equipment-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="equipment-modal-title">Ajouter du Matériel</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="equipment-form">
+                    <div class="form-group">
+                        <label>Nom (Référence)</label>
+                        <input type="text" id="eq-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Marque (ex: Sony, Yamaha)</label>
+                        <input type="text" id="eq-brand">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité</label>
+                        <input type="number" id="eq-quantity" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="eq-desc" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Tags</label>
+                        <div id="eq-tags-container" class="tags-container">
+                            <!-- Tags checkboxes -->
+                        </div>
+                    </div>
+                    <div id="eq-media-container" style="display: none; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+                        <div id="eq-photos-header"></div>
+                        <div id="eq-photos-list" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;"></div>
+                        
+                        <div id="eq-docs-header"></div>
+                        <div id="eq-docs-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary close-modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for searching media -->
+    <div class="modal-overlay" id="search-modal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="search-modal-title">Recherche Web</h3>
+                <button class="close-search-modal" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="display: flex; gap: 10px;">
+                    <input type="text" id="search-query" placeholder="Tapez votre recherche..." style="flex:1;">
+                    <button class="btn btn-primary" id="btn-do-search">Chercher</button>
+                </div>
+                <div id="search-results" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; max-height: 400px; overflow-y: auto;">
+                    <!-- Results injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Loan -->
+    <div class="modal-overlay" id="loan-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="loan-modal-title">Prêter ce matériel</h3>
+                <button class="close-loan-modal" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loan-form">
+                    <div class="form-group">
+                        <label>Nom de l'emprunteur<span class="required-asterisk">*</span></label>
+                        <input type="text" id="loan-borrower" required style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone<span class="required-asterisk">*</span></label>
+                        <input type="text" id="loan-phone" required style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                    </div>
+                    <div class="form-group">
+                        <label>Détails / Informations de contact</label>
+                        <textarea id="loan-details" rows="2" style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité à prêter<span class="required-asterisk">*</span></label>
+                        <input type="number" id="loan-quantity" min="1" value="1" required style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                    </div>
+                    <div class="form-group" style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label>Date de prêt<span class="required-asterisk">*</span></label>
+                            <input type="date" id="loan-date" required style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                        </div>
+                        <div style="flex: 1;">
+                            <label>Retour prévu le<span class="required-asterisk">*</span></label>
+                            <input type="date" id="loan-expected-return" required style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>État initial</label>
+                        <select id="loan-condition" style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                            <option value="Excellent état">Excellent état</option>
+                            <option value="Bon état">Bon état</option>
+                            <option value="Usagé">Usagé</option>
+                            <option value="Abîmé">Abîmé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Commentaires / Remarques</label>
+                        <textarea id="loan-comments" rows="2" style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Photos (Optionnel)</label>
+                        <input type="file" id="loan-photos" accept="image/*" multiple style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary close-loan-modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer le prêt</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Return -->
+    <div class="modal-overlay" id="return-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Retourner le matériel</h3>
+                <button class="close-return-modal" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="return-form">
+                    <div class="form-group">
+                        <label>Date de retour<span class="required-asterisk">*</span></label>
+                        <input type="date" id="return-date" required style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                    </div>
+                    <div class="form-group">
+                        <label>État au retour<span class="required-asterisk">*</span></label>
+                        <select id="return-condition" required style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                            <option value="Excellent état">Excellent état</option>
+                            <option value="Bon état">Bon état</option>
+                            <option value="Usagé">Usagé</option>
+                            <option value="Abîmé">Abîmé</option>
+                            <option value="Panne / HS">Panne / HS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Commentaires / Remarques</label>
+                        <textarea id="return-comments" rows="3" style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Photos au retour (Optionnel)</label>
+                        <input type="file" id="return-photos" accept="image/*" multiple style="width:100%; padding:10px; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--border);">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary close-return-modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Valider le retour</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="image-preview-modal" style="z-index: 10000; align-items: center; justify-content: center; display: none;">
+        <div style="background: var(--surface); padding: 20px; border-radius: 12px; max-width: 90vw; max-height: 90vh; display: flex; flex-direction: column; gap: 15px; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="image-preview-title" style="margin: 0; font-size: 1.1rem; max-width: 600px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Prévisualisation</h3>
+                <button id="close-image-preview" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div style="flex-grow: 1; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+                <img id="image-preview-img" style="max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px;">
+            </div>
+            <div style="text-align: right;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-preview" style="margin-right: 10px;">Annuler</button>
+                <button type="button" class="btn btn-primary" id="btn-save-preview">Choisir cette photo</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="media-viewer-modal" style="z-index: 10000; align-items: center; justify-content: center; display: none;">
+        <div style="background: var(--surface); padding: 20px; border-radius: 12px; width: 90vw; height: 90vh; display: flex; flex-direction: column; gap: 15px; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="media-viewer-title" style="margin: 0; font-size: 1.1rem; max-width: 600px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Visionneuse</h3>
+                <button id="close-media-viewer" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div style="flex-grow: 1; overflow: hidden; display: flex; justify-content: center; align-items: center; position: relative;">
+                <button id="media-prev" class="btn btn-secondary" style="position:absolute; left:10px; z-index: 10; font-size: 1.5rem;">&#8592;</button>
+                <div id="media-content" style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;"></div>
+                <button id="media-next" class="btn btn-secondary" style="position:absolute; right:10px; z-index: 10; font-size: 1.5rem;">&#8594;</button>
+            </div>
+            <div style="text-align: center; color: var(--text-secondary);" id="media-counter"></div>
+        </div>
+    </div>
+    
+    <!-- Modal for Loan Details (Fiche de prêt) -->
+    <div class="modal-overlay" id="loan-details-modal">
+        <div class="modal" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 id="loan-details-title">Fiche de Prêt</h3>
+                <button class="close-loan-details-modal" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body" id="loan-details-body" style="display:flex; flex-direction:column; gap:20px; overflow-y:auto;">
+                <!-- Content will be dynamically populated -->
+            </div>
+            <div class="modal-actions" style="padding: 16px 24px; border-top: 1px solid var(--border); text-align: right; display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary close-loan-details-modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js?v=1"></script>
+    <script src="js/main.js?v=1"></script>
+</body>
+</html>
